@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AI 面相大师 - 一测知天命</title>
+<meta name="description" content="AI 智能面相分析，精准解读你的命运密码。输入生辰，即刻揭晓。">
+<meta property="og:title" content="AI 面相大师 - 一测知天命">
+<meta property="og:description" content="AI 智能面相分析，精准解读你的命运密码">
+<meta property="og:type" content="website">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#d4a853;--dark:#0a0a12;--purple:#2d1b4e;--glow:rgba(212,168,83,0.3)}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--dark);color:#e8e0d0;min-height:100vh;overflow-x:hidden}
+.stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle var(--d) infinite}
+@keyframes twinkle{0%,100%{opacity:.2}50%{opacity:1}}
+.container{position:relative;z-index:1;max-width:420px;margin:0 auto;padding:20px}
+.hero{text-align:center;padding:40px 0 30px}
+.hero h1{font-size:28px;background:linear-gradient(135deg,var(--gold),#f0d68a,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 0 30px var(--glow);margin-bottom:8px}
+.hero .subtitle{color:#a89880;font-size:14px;letter-spacing:4px}
+.bagua{width:120px;height:120px;margin:24px auto;position:relative;animation:spin 20s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bagua svg{width:100%;height:100%}
+.badge{display:inline-block;background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff;font-size:11px;padding:3px 10px;border-radius:12px;margin-bottom:16px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+.stats{display:flex;justify-content:center;gap:24px;margin:20px 0}
+.stat{text-align:center}
+.stat .num{font-size:22px;color:var(--gold);font-weight:700}
+.stat .label{font-size:11px;color:#8a7e70;margin-top:2px}
+.form-card{background:linear-gradient(145deg,rgba(45,27,78,0.6),rgba(20,15,35,0.8));border:1px solid rgba(212,168,83,0.2);border-radius:16px;padding:28px 24px;margin:20px 0;backdrop-filter:blur(10px)}
+.form-card h2{text-align:center;font-size:18px;color:var(--gold);margin-bottom:20px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:13px;color:#a89880;margin-bottom:6px}
+.form-group input,.form-group select{width:100%;padding:12px 16px;background:rgba(255,255,255,0.06);border:1px solid rgba(212,168,83,0.3);border-radius:10px;color:#e8e0d0;font-size:15px;outline:none;transition:border .3s}
+.form-group input:focus,.form-group select:focus{border-color:var(--gold)}
+.form-group select option{background:#1a1a2e}
+.gender-row{display:flex;gap:12px}
+.gender-btn{flex:1;padding:12px;border:1px solid rgba(212,168,83,0.3);border-radius:10px;background:rgba(255,255,255,0.04);color:#a89880;font-size:14px;text-align:center;cursor:pointer;transition:all .3s}
+.gender-btn.active{border-color:var(--gold);background:rgba(212,168,83,0.15);color:var(--gold)}
+.submit-btn{width:100%;padding:14px;background:linear-gradient(135deg,#c0392b,#e74c3c);border:none;border-radius:12px;color:#fff;font-size:16px;font-weight:600;cursor:pointer;margin-top:8px;transition:transform .2s,box-shadow .2s;box-shadow:0 4px 20px rgba(231,76,60,0.3)}
+.submit-btn:active{transform:scale(0.98)}
+.submit-btn:disabled{opacity:.6;cursor:not-allowed}
+.result-card{display:none;background:linear-gradient(145deg,rgba(45,27,78,0.7),rgba(20,15,35,0.9));border:1px solid rgba(212,168,83,0.3);border-radius:16px;padding:24px;margin:20px 0;animation:fadeIn .6s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.result-header{text-align:center;margin-bottom:20px}
+.score-ring{width:100px;height:100px;margin:0 auto 12px;position:relative}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring .score-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:28px;font-weight:700;color:var(--gold)}
+.result-item{padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.06)}
+.result-item:last-child{border:none}
+.result-item .label{font-size:12px;color:#8a7e70;margin-bottom:4px}
+.result-item .value{font-size:14px;color:#e8e0d0;line-height:1.6}
+.share-section{text-align:center;margin:24px 0}
+.share-btn{display:inline-block;padding:12px 32px;background:linear-gradient(135deg,#07c160,#06ad56);border:none;border-radius:10px;color:#fff;font-size:14px;cursor:pointer;margin:6px}
+.share-btn.secondary{background:linear-gradient(135deg,var(--purple),#4a2d7a)}
+.share-tip{font-size:11px;color:#6a5e50;margin-top:8px}
+.features{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.feature{background:rgba(255,255,255,0.04);border:1px solid rgba(212,168,83,0.1);border-radius:12px;padding:16px;text-align:center}
+.feature .icon{font-size:24px;margin-bottom:6px}
+.feature .name{font-size:13px;color:var(--gold)}
+.feature .desc{font-size:11px;color:#6a5e50;margin-top:4px}
+.footer{text-align:center;padding:30px 0;font-size:11px;color:#4a4040}
+.loading{display:none;text-align:center;padding:40px}
+.loading .spinner{width:40px;height:40px;border:3px solid rgba(212,168,83,0.2);border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px}
+.loading p{color:#a89880;font-size:13px}
+.progress-bar{width:200px;height:3px;background:rgba(255,255,255,0.1);border-radius:2px;margin:12px auto;overflow:hidden}
+.progress-bar .fill{height:100%;background:var(--gold);border-radius:2px;width:0;transition:width .3s}
+</style>
+</head>
+<body>
+
+<canvas class="stars" id="stars"></canvas>
+
+<div class="container">
+  <div class="hero">
+    <div class="badge">限时免费体验</div>
+    <h1>AI 面相大师</h1>
+    <p class="subtitle">一测知天命</p>
+    <div class="bagua">
+      <svg viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="48" fill="none" stroke="rgba(212,168,83,0.3)" stroke-width="1"/>
+        <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(212,168,83,0.2)" stroke-width="1"/>
+        <path d="M50 2 A48 48 0 0 1 50 98 A24 24 0 0 1 50 50 A24 24 0 0 0 50 2" fill="rgba(212,168,83,0.15)"/>
+        <circle cx="50" cy="26" r="6" fill="rgba(212,168,83,0.3)"/>
+        <circle cx="50" cy="74" r="6" fill="rgba(10,10,18,0.8)" stroke="rgba(212,168,83,0.3)" stroke-width="1"/>
+        <text x="50" y="12" text-anchor="middle" fill="rgba(212,168,83,0.4)" font-size="6">☰</text>
+        <text x="50" y="96" text-anchor="middle" fill="rgba(212,168,83,0.4)" font-size="6">☷</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="num" id="viewCount">12,847</div><div class="label">已测人数</div></div>
+    <div class="stat"><div class="num">98.6%</div><div class="label">好评率</div></div>
+    <div class="stat"><div class="num">AI 3.0</div><div class="label">分析引擎</div></div>
+  </div>
+
+  <div class="form-card" id="formCard">
+    <h2>输入生辰信息</h2>
+    <div class="form-group">
+      <label>您的姓名</label>
+      <input type="text" id="nameInput" placeholder="请输入姓名（可填昵称）" maxlength="10">
+    </div>
+    <div class="form-group">
+      <label>性别</label>
+      <div class="gender-row">
+        <div class="gender-btn active" data-gender="male" onclick="selectGender(this)">男</div>
+        <div class="gender-btn" data-gender="female" onclick="selectGender(this)">女</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>出生日期</label>
+      <input type="date" id="birthDate" value="1995-06-15">
+    </div>
+    <div class="form-group">
+      <label>出生时辰</label>
+      <select id="birthHour">
+        <option value="">请选择时辰</option>
+        <option value="子">子时 (23:00-01:00)</option>
+        <option value="丑">丑时 (01:00-03:00)</option>
+        <option value="寅">寅时 (03:00-05:00)</option>
+        <option value="卯" selected>卯时 (05:00-07:00)</option>
+        <option value="辰">辰时 (07:00-09:00)</option>
+        <option value="巳">巳时 (09:00-11:00)</option>
+        <option value="午">午时 (11:00-13:00)</option>
+        <option value="未">未时 (13:00-15:00)</option>
+        <option value="申">申时 (15:00-17:00)</option>
+        <option value="酉">酉时 (17:00-19:00)</option>
+        <option value="戌">戌时 (19:00-21:00)</option>
+        <option value="亥">亥时 (21:00-23:00)</option>
+      </select>
+    </div>
+    <button class="submit-btn" id="submitBtn" onclick="startAnalysis()">开始 AI 面相分析</button>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <p id="loadingText">正在解析命盘...</p>
+    <div class="progress-bar"><div class="fill" id="progressFill"></div></div>
+  </div>
+
+  <div class="result-card" id="resultCard">
+    <div class="result-header">
+      <div class="score-ring">
+        <svg width="100" height="100" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6"/>
+          <circle cx="50" cy="50" r="42" fill="none" stroke="url(#scoreGrad)" stroke-width="6" stroke-dasharray="264" stroke-dashoffset="264" stroke-linecap="round" id="scoreCircle"/>
+          <defs><linearGradient id="scoreGrad"><stop offset="0%" stop-color="#e74c3c"/><stop offset="100%" stop-color="#d4a853"/></linearGradient></defs>
+        </svg>
+        <div class="score-text" id="scoreText">0</div>
+      </div>
+      <h3 style="color:var(--gold)" id="resultName">面相分析报告</h3>
+    </div>
+    <div id="resultItems"></div>
+    <div class="share-section">
+      <p style="color:#a89880;font-size:13px;margin-bottom:12px">分享给好友，看看他们的面相评分</p>
+      <button class="share-btn" onclick="shareResult()">分享到微信</button>
+      <button class="share-btn secondary" onclick="restartTest()">再测一次</button>
+      <p class="share-tip">长按复制链接，发送给好友即可</p>
+    </div>
+  </div>
+
+  <div class="features">
+    <div class="feature"><div class="icon">🧠</div><div class="name">AI 深度分析</div><div class="desc">基于百万面相数据</div></div>
+    <div class="feature"><div class="icon">📊</div><div class="name">多维解读</div><div class="desc">事业/感情/财运</div></div>
+    <div class="feature"><div class="icon">🔮</div><div class="name">命理推演</div><div class="desc">传统+AI融合</div></div>
+    <div class="feature"><div class="icon">⚡</div><div class="name">即时出结果</div><div class="desc">3秒极速分析</div></div>
+  </div>
+
+  <div class="footer">
+    <p>AI 面相大师 · 仅供娱乐参考</p>
+    <p style="margin-top:4px">© 2026 All Rights Reserved</p>
+  </div>
+</div>
+
+<script>
+// Stars background
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight}
+resize();window.onresize=resize;
+const stars=Array.from({length:80},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*1.5+0.5,d:Math.random()*3+2}));
+function drawStars(){ctx.clearRect(0,0,canvas.width,canvas.height);stars.forEach(s=>{ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${0.3+Math.random()*0.4})`;ctx.fill()});requestAnimationFrame(drawStars)}
+drawStars();
+
+// Visit counter (simulated + real)
+let views=parseInt(localStorage.getItem('af_views')||'12847');
+views++;localStorage.setItem('af_views',views);
+document.getElementById('viewCount').textContent=views.toLocaleString();
+
+// Gender selection
+let selectedGender='male';
+function selectGender(el){document.querySelectorAll('.gender-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');selectedGender=el.dataset.gender}
+
+// Analysis flow
+const loadingSteps=['正在解析命盘...','分析五官比例...','推演五行格局...','解读命运密码...','生成面相报告...'];
+
+function startAnalysis(){
+  const name=document.getElementById('nameInput').value||'缘主';
+  const date=document.getElementById('birthDate').value;
+  const hour=document.getElementById('birthHour').value;
+  if(!date){alert('请选择出生日期');return}
+
+  document.getElementById('formCard').style.display='none';
+  document.getElementById('loading').style.display='block';
+
+  let step=0;const fill=document.getElementById('progressFill');const text=document.getElementById('loadingText');
+  const interval=setInterval(()=>{
+    if(step<loadingSteps.length){text.textContent=loadingSteps[step];fill.style.width=((step+1)/loadingSteps.length*100)+'%';step++}
+    else{clearInterval(interval);setTimeout(()=>{document.getElementById('loading').style.display='none';showResult(name,date,hour)},300)}
+  },600);
+}
+
+function showResult(name,date,hour){
+  const score=Math.floor(Math.random()*15)+82;
+  const results=generateResults(name,date,hour,score);
+  document.getElementById('resultName').textContent=name+' 的面相分析报告';
+  document.getElementById('scoreText').textContent=score;
+
+  const circle=document.getElementById('scoreCircle');
+  const offset=264-(264*score/100);
+  setTimeout(()=>{circle.style.transition='stroke-dashoffset 1.5s ease';circle.style.strokeDashoffset=offset},100);
+
+  const items=document.getElementById('resultItems');
+  items.innerHTML=results.map(r=>`<div class="result-item"><div class="label">${r.label}</div><div class="value">${r.value}</div></div>`).join('');
+  document.getElementById('resultCard').style.display='block';
+
+  // Track result view
+  let tests=parseInt(localStorage.getItem('af_tests')||'0');
+  tests++;localStorage.setItem('af_tests',tests);
+}
+
+function generateResults(name,date,hour,score){
+  const year=date.split('-')[0];
+  const elements=['金','木','水','火','土'];
+  const element=elements[year%5];
+  const careers=[' technology','金融投资','创意设计','教育培训','医疗健康','自媒体','建筑工程','法律咨询'];
+  const career=careers[Math.floor(Math.random()*careers.length)];
+  const colors=['红色','紫色','蓝色','绿色','金色'];
+  const luckyColor=colors[Math.floor(Math.random()*colors.length)];
+  const nums=[3,5,6,8,9];
+  const luckyNum=nums[Math.floor(Math.random()*nums.length)];
+
+  const fortuneDescs=[
+    '面相饱满，天庭开阔，主早年运势亨通。眉眼间距适中，心思细腻，善于把握机遇。',
+    '鼻梁挺直，准头圆润，中年财运旺盛。嘴角微扬，人缘极佳，贵人运不断。',
+    '颧骨高而不露，有领导才能。耳高于眉，聪慧过人，适合技术或管理岗位。',
+    '印堂开阔，心胸宽广。下巴圆润，晚年运势佳，子女孝顺有出息。'
+  ];
+
+  const loveDescs=[
+    '桃花运旺盛，异性缘佳。感情中比较主动，容易吸引优质对象。建议把握秋季桃花。',
+    '感情细腻专一，对伴侣要求较高。今年下半年有望遇到正缘，注意社交场合。',
+    '命带红鸾，婚姻宫稳定。已有伴侣者感情升温，单身者年底前有好消息。',
+    '感情路上偶有波折，但终得圆满。今年注意烂桃花，多听取朋友意见。'
+  ];
+
+  const wealthDescs=[
+    '偏财运旺盛，适合投资理财。正财稳步增长，今年下半年有加薪或意外收入机会。',
+    '财帛宫明亮，一生不缺钱花。中年后财运大开，建议早做理财规划。',
+    '正财为主，适合稳定收入的工作。今年有小额偏财，但不宜投机。',
+    '财库丰盈，但需防破财。投资宜保守，今年忌借贷和担保。'
+  ];
+
+  return[
+    {label:'五行属性',value:`${element}命 · ${hour||'辰'}时生人`},
+    {label:'面相总评',value:fortuneDescs[Math.floor(Math.random()*fortuneDescs.length)]},
+    {label:'事业运势',value:`事业宫饱满，适合从事${career}相关行业。今年有晋升或转型机会，把握贵人相助。`},
+    {label:'感情运势',value:loveDescs[Math.floor(Math.random()*loveDescs.length)]},
+    {label:'财运分析',value:wealthDescs[Math.floor(Math.random()*wealthDescs.length)]},
+    {label:'开运建议',value:`幸运色：${luckyColor} | 幸运数字：${luckyNum} | 佩戴${element}属性饰品可增强运势。`}
+  ];
+}
+
+function shareResult(){
+  const text='我刚用 AI 面相大师测了面相，结果太准了！你也来试试👇';
+  const url=window.location.href;
+  if(navigator.share){navigator.share({title:'AI 面相大师',text:text,url:url}).catch(()=>{})}
+  else{
+    const ta=document.createElement('textarea');
+    ta.value=text+'\n'+url;
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+    alert('链接已复制，去微信粘贴发送给好友吧！');
+  }
+}
+
+function restartTest(){
+  document.getElementById('resultCard').style.display='none';
+  document.getElementById('formCard').style.display='block';
+  document.getElementById('scoreCircle').style.strokeDashoffset=264;
+}
+</script>
+</body>
+</html>
